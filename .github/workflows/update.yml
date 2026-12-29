@@ -35,18 +35,19 @@ jobs:
         set -x
         . venv/bin/activate
         cd ${REPO_BRANCH}
+        trap 'rm -f flatpak-cargo-generator.py Cargo.lock flathub-sources.json.tmp' EXIT
         export LATEST_TAG=$(curl -sL "https://api.github.com/repos/Mrmayman/quantumlauncher/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")')
-        curl -L "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py" -o flatpak-cargo-generator.py
-        curl -L "https://raw.githubusercontent.com/Mrmayman/quantumlauncher/${LATEST_TAG}/Cargo.lock" -o Cargo.lock
-        
-        chmod +x flatpak-cargo-generator.py
-        mv flathub-sources.json flathub-sources.json.bak
-        python3 flatpak-cargo-generator.py Cargo.lock -o flathub-sources.json
-        [ -f flathub-sources.json ] && rm -f flathub-sources.json.bak || mv flathub-sources.json.bak flathub-sources.json
-        rm -f flatpak-cargo-generator.py Cargo.lock
+        test -n "${LATEST_TAG}"
+        curl -fL "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py" -o flatpak-cargo-generator.py
+        curl -fL "https://raw.githubusercontent.com/Mrmayman/quantumlauncher/${LATEST_TAG}/Cargo.lock" -o Cargo.lock
+        python3 flatpak-cargo-generator.py Cargo.lock -o flathub-sources.json.tmp
+        mv flathub-sources.json.tmp flathub-sources.json
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git config user.name "github-actions[bot]"
-        git add flathub-sources.json && git commit -m "Update flathub-sources.json from Quantum Launcher ${LATEST_TAG}"
+        git add flathub-sources.json
+        if ! git diff --staged --quiet; then
+          git commit -m "Update flathub-sources.json from Quantum Launcher ${LATEST_TAG}"
+        fi
 
     - name: Update manifest
       run: |

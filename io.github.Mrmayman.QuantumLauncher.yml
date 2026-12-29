@@ -26,9 +26,6 @@ finish-args:
   # Access to keystore for Microsoft login
   - --talk-name=org.freedesktop.secrets
 modules:
-  # Might be needed by some Controller mods (see https://github.com/isXander/Controlify/issues/31)
-  - shared-modules/libusb/libusb.json
-
   # For in-game narrator
   - name: flite
     config-opts:

@@ -36,7 +36,7 @@ jobs:
         . venv/bin/activate
         cd ${REPO_BRANCH}
         trap 'rm -f flatpak-cargo-generator.py Cargo.lock flathub-sources.json.tmp' EXIT
-        export LATEST_TAG=$(curl -sL "https://api.github.com/repos/Mrmayman/quantumlauncher/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")')
+        export LATEST_TAG=$(curl -sL -H "Authorization: Bearer ${{ secrets.PAT }}" "https://api.github.com/repos/Mrmayman/quantumlauncher/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")')
         test -n "${LATEST_TAG}"
         curl -fL "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py" -o flatpak-cargo-generator.py
         curl -fL "https://raw.githubusercontent.com/Mrmayman/quantumlauncher/${LATEST_TAG}/Cargo.lock" -o Cargo.lock

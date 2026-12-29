@@ -77,8 +77,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/Mrmayman/quantum-launcher
-        tag: v0.5.1
-        commit: 172f804e2947792f98609650f9695edf0542de43
+        tag: v0.6.0
+        commit: 1ff4972c0731c8fbac59f480d52975245fe50680
         x-checker-data:
           type: git
           tag-pattern: ^(v(?:[\d.]+)(?:-(?:[a-zA-Z0-9]+))?)$
